@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Result Analyzer — Processing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:    #0f1c35;
+      --blue:    #2563eb;
+      --accent:  #f59e0b;
+      --bg:      #f0f4f8;
+      --surface: #ffffff;
+      --border:  #d1dae7;
+      --text:    #1e293b;
+      --muted:   #64748b;
+      --success: #10b981;
+      --error:   #ef4444;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--navy);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .topbar-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem;
+      color: white;
+    }
+    .topbar-logo span { color: var(--accent); }
+
+    .center-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .process-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+
+    /* ── Spinner ── */
+    .spinner-ring {
+      display: inline-block;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1.5rem;
+    }
+    .spinner-ring svg { animation: rotate 1.4s linear infinite; }
+    .spinner-ring circle {
+      stroke: var(--blue);
+      stroke-dasharray: 150, 200;
+      stroke-dashoffset: -10;
+      stroke-linecap: round;
+      animation: dash 1.4s ease-in-out infinite;
+    }
+    @keyframes rotate { 100% { transform: rotate(360deg); } }
+    @keyframes dash {
+      0%   { stroke-dasharray: 1, 200; stroke-dashoffset: 0; }
+      50%  { stroke-dasharray: 89, 200; stroke-dashoffset: -35; }
+      100% { stroke-dasharray: 89, 200; stroke-dashoffset: -124; }
+    }
+
+    .process-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+    }
+    .process-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+
+    /* ── Steps ── */
+    .steps-list {
+      list-style: none;
+      text-align: left;
+      margin-bottom: 2rem;
+    }
+    .steps-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      border-bottom: 1px solid #f1f5f9;
+      transition: color 0.3s;
+    }
+    .steps-list li:last-child { border-bottom: none; }
+    .steps-list li.done { color: var(--success); }
+    .steps-list li.active { color: var(--navy); font-weight: 600; }
+
+    .step-dot {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    .step-dot.waiting { background: #f1f5f9; color: var(--muted); }
+    .step-dot.active  { background: var(--blue); color: white; animation: pulse-dot 0.8s ease-in-out infinite alternate; }
+    .step-dot.done    { background: var(--success); color: white; }
+
+    @keyframes pulse-dot {
+      from { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
+      to   { box-shadow: 0 0 0 6px rgba(37,99,235,0); }
+    }
+
+    /* ── Download button (hidden initially) ── */
+    .download-section { display: none; }
+    .download-section.visible { display: block; }
+
+    .btn-download {
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 0.85rem 2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-download:hover { background: #059669; }
+    .btn-download:active { transform: scale(0.98); }
+
+    .btn-back {
+      background: white;
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      margin-left: 0.75rem;
+      transition: border-color 0.15s;
+    }
+    .btn-back:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* ── Error state ── */
+    .error-section { display: none; }
+    .error-section.visible { display: block; }
+    .error-msg {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 0.9rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 1.2rem;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">Result<span>Analyzer</span></div>
+</div>
+
+<div class="center-wrap">
+  <div class="process-card">
+
+    <div id="spinner-wrap">
+      <div class="spinner-ring">
+        <svg viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+          <circle fill="none" stroke-width="6" stroke-miterlimit="10" cx="33" cy="33" r="30"></circle>
+        </svg>
+      </div>
+      <h2 class="process-title">Processing Results</h2>
+      <p class="process-sub">Parsing your exam data and computing grade analysis. This will only take a moment.</p>
+
+      <ul class="steps-list" id="steps-list">
+        <li id="step-1"><div class="step-dot active">1</div> Parsing main exam sheet</li>
+        <li id="step-2"><div class="step-dot waiting">2</div> Merging reexam data</li>
+        <li id="step-3"><div class="step-dot waiting">3</div> Splitting by division</li>
+        <li id="step-4"><div class="step-dot waiting">4</div> Computing grade analysis</li>
+        <li id="step-5"><div class="step-dot waiting">5</div> Saving to database</li>
+        <li id="step-6"><div class="step-dot waiting">6</div> Building Excel output</li>
+      </ul>
+    </div>
+
+    <!-- Download section (shown after success) -->
+    <div class="download-section" id="download-section">
+      <div style="font-size:3rem;margin-bottom:1rem;">✅</div>
+      <h2 class="process-title" style="color:var(--success)">Results Ready!</h2>
+      <p class="process-sub">Your result analysis has been generated successfully.</p>
+      <a href="#" class="btn-download" id="download-btn">
+        ⬇ Download Excel
+      </a>
+      <a href="/" class="btn-back">← New Analysis</a>
+    </div>
+
+    <!-- Error section -->
+    <div class="error-section" id="error-section">
+      <div style="font-size:3rem;margin-bottom:1rem;">❌</div>
+      <h2 class="process-title" style="color:var(--error)">Processing Failed</h2>
+      <div class="error-msg" id="error-msg">An unexpected error occurred.</div>
+      <a href="/" class="btn-back" style="margin-left:0">← Back to Form</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Animate steps then trigger the actual processing
+  const steps = document.querySelectorAll('#steps-list li');
+  let currentStep = 0;
+
+  function advanceStep() {
+    if (currentStep > 0) {
+      const prev = steps[currentStep - 1];
+      prev.classList.remove('active');
+      prev.classList.add('done');
+      prev.querySelector('.step-dot').className = 'step-dot done';
+      prev.querySelector('.step-dot').textContent = '✓';
+    }
+    if (currentStep < steps.length) {
+      steps[currentStep].classList.add('active');
+      steps[currentStep].querySelector('.step-dot').className = 'step-dot active';
+      currentStep++;
+    }
+  }
+
+  // Simulate step progression while the real request happens
+  const delays = [0, 400, 900, 1400, 2000, 2600];
+  delays.forEach((d, i) => setTimeout(() => { advanceStep(); }, d));
+
+  // Trigger actual processing via form POST
+  function triggerProcessing() {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/convert_excel';
+    document.body.appendChild(form);
+
+    fetch('/convert_excel', {
+      method: 'POST',
+      credentials: 'same-origin',
+    })
+    .then(response => {
+      if (!response.ok) {
+        return response.json().then(j => { throw new Error(j.error || 'Server error'); })
+          .catch(() => { throw new Error(`Server returned ${response.status}`); });
+      }
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        return response.json().then(j => { throw new Error(j.error || 'Unknown error'); });
+      }
+      return response.blob();
+    })
+    .then(blob => {
+      // Mark all steps done
+      steps.forEach(s => {
+        s.classList.remove('active');
+        s.classList.add('done');
+        const dot = s.querySelector('.step-dot');
+        dot.className = 'step-dot done';
+        dot.textContent = '✓';
+      });
+
+      // Show download button
+      const url = URL.createObjectURL(blob);
+      document.getElementById('spinner-wrap').style.display = 'none';
+      document.getElementById('download-section').classList.add('visible');
+      document.getElementById('download-btn').href = url;
+      document.getElementById('download-btn').download = 'Result_Analysis.xlsx';
+
+      // Auto-download
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Result_Analysis.xlsx';
+      a.click();
+    })
+    .catch(err => {
+      document.getElementById('spinner-wrap').style.display = 'none';
+      document.getElementById('error-section').classList.add('visible');
+      document.getElementById('error-msg').textContent = err.message || 'An unexpected error occurred.';
+    });
+  }
+
+  // Start processing after a small delay so animation starts first
+  setTimeout(triggerProcessing, 300);
+</script>
+</body>
+</html>

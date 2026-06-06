@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Result Analyzer — Upload</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:      #0f1c35;
+      --navy-mid:  #1a2e52;
+      --blue:      #2563eb;
+      --blue-lt:   #3b82f6;
+      --accent:    #f59e0b;
+      --bg:        #f0f4f8;
+      --surface:   #ffffff;
+      --border:    #d1dae7;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --success:   #10b981;
+      --error:     #ef4444;
+      --radius:    10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: var(--navy);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .topbar-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem;
+      color: white;
+      letter-spacing: 0.01em;
+    }
+    .topbar-logo span { color: var(--accent); }
+    .topbar-badge {
+      background: var(--navy-mid);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.6);
+      font-size: 0.7rem;
+      padding: 2px 10px;
+      border-radius: 99px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Page layout ── */
+    .page {
+      max-width: 860px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    .page-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      color: var(--navy);
+      margin-bottom: 0.4rem;
+    }
+    .page-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── Flash messages ── */
+    .flash {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 0.8rem 1.2rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      background: var(--navy);
+      padding: 0.9rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .card-header .step {
+      background: var(--accent);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.75rem;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-header h2 {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: white;
+      letter-spacing: 0.01em;
+    }
+    .card-body { padding: 1.4rem; }
+
+    /* ── Form elements ── */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .field input, .field select {
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: white;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    .field input[type="file"] {
+      padding: 0.4rem 0.6rem;
+      cursor: pointer;
+    }
+
+    /* ── Upload zone ── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      text-align: center;
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-zone .uz-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+    .upload-zone .uz-label {
+      font-size: 0.85rem; font-weight: 600; color: var(--blue);
+    }
+    .upload-zone .uz-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+    .upload-zone .uz-filename {
+      margin-top: 0.5rem; font-size: 0.8rem; color: var(--success); font-weight: 600;
+    }
+
+    /* ── Divider ── */
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.2rem 0;
+    }
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 0.8rem;
+    }
+
+    /* ── Dynamic division/subject blocks ── */
+    .division-block {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .division-block-header {
+      background: var(--navy-mid);
+      padding: 0.6rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: white;
+    }
+    .division-block-body { padding: 1rem; }
+
+    /* ── Subject table ── */
+    .subject-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+    .subject-table th {
+      background: #f1f5f9;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid var(--border);
+    }
+    .subject-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .subject-table tr:last-child td { border-bottom: none; }
+    .subject-table input {
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      width: 100%;
+      outline: none;
+    }
+    .subject-table input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.1);
+    }
+    .badge-theory {
+      background: #dbeafe; color: #1d4ed8;
+      font-size: 0.65rem; font-weight: 700; padding: 1px 7px;
+      border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .badge-practical {
+      background: #d1fae5; color: #065f46;
+      font-size: 0.65rem; font-weight: 700; padding: 1px 7px;
+      border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .badge-elective {
+      background: #fef3c7; color: #92400e;
+      font-size: 0.65rem; font-weight: 700; padding: 1px 7px;
+      border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: white;
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+      padding: 0.55rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
+    .submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .submit-note { font-size: 0.8rem; color: var(--muted); }
+
+    /* ── Optional tag ── */
+    .optional-tag {
+      font-size: 0.7rem;
+      background: #f1f5f9;
+      color: var(--muted);
+      padding: 1px 8px;
+      border-radius: 99px;
+      margin-left: 0.4rem;
+      font-weight: 500;
+    }
+
+    /* ── Tabs for divisions ── */
+    .tab-bar {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: #f1f5f9;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 0.4rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+
+    .teacher-panel { display: none; }
+    .teacher-panel.active { display: block; }
+
+    @media (max-width: 600px) {
+      .form-row.cols-2, .form-row.cols-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">Result<span>Analyzer</span></div>
+  <div class="topbar-badge">Autonomous System</div>
+</div>
+
+<div class="page">
+  <h1 class="page-title">Configure & Upload</h1>
+  <p class="page-sub">Fill in the details and upload your exam Excel files to generate the result analysis.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash">⚠ {{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <form id="main-form" method="POST" action="/" enctype="multipart/form-data">
+
+    <!-- ── Step 1: Basic Info ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="step">1</div>
+        <h2>Academic Details</h2>
+      </div>
+      <div class="card-body">
+        <div class="form-row cols-3">
+          <div class="field">
+            <label>Academic Year</label>
+            <input type="text" name="year" placeholder="2024-25" required pattern="\d{4}-\d{2}" title="Format: 2024-25" />
+          </div>
+          <div class="field">
+            <label>Semester</label>
+            <select name="semester" required>
+              {% for s in range(1, 9) %}
+              <option value="{{ s }}" {% if s == 3 %}selected{% endif %}>Semester {{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label>Branch</label>
+            <input type="text" name="branch" placeholder="CE" required maxlength="10" style="text-transform:uppercase" />
+          </div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="field">
+            <label>No. of Divisions</label>
+            <select name="no_of_divisions" id="no_of_div" onchange="updateDivisions()">
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Theory Subjects</label>
+            <input type="number" name="num_theory" id="num_theory" value="5" min="1" max="10" onchange="buildSubjectTable()" />
+          </div>
+          <div class="field">
+            <label>Practical Subjects</label>
+            <input type="number" name="num_practical" id="num_practical" value="5" min="0" max="10" onchange="buildSubjectTable()" />
+          </div>
+        </div>
+        <div class="form-row cols-3">
+          <div class="field">
+            <label>Elective Subjects</label>
+            <input type="number" name="num_elective" id="num_elective" value="1" min="0" max="5" onchange="buildSubjectTable()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Step 2: Excel Uploads ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="step">2</div>
+        <h2>Exam Files</h2>
+      </div>
+      <div class="card-body">
+        <div class="form-row cols-2">
+          <div>
+            <div class="section-label">Main Exam Excel <span style="color:var(--error)">*</span></div>
+            <div class="upload-zone" id="main-zone">
+              <input type="file" name="main_excel" accept=".xlsx,.xls" required onchange="showFilename(this,'main-filename')" />
+              <div class="uz-icon">📊</div>
+              <div class="uz-label">Click or drag to upload</div>
+              <div class="uz-sub">Main examination result sheet (.xlsx)</div>
+              <div class="uz-filename" id="main-filename"></div>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Reexam Excel <span class="optional-tag">Optional</span></div>
+            <div class="upload-zone" id="reexam-zone">
+              <input type="file" name="reexam_excel" accept=".xlsx,.xls" onchange="showFilename(this,'reexam-filename')" />
+              <div class="uz-icon">📋</div>
+              <div class="uz-label">Click or drag to upload</div>
+              <div class="uz-sub">KT / reexam result sheet (.xlsx)</div>
+              <div class="uz-filename" id="reexam-filename"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Step 3: PRN Lists per Division ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="step">3</div>
+        <h2>Division PRN Lists <span class="optional-tag">Optional — falls back to sheet DIVISIONCODE</span></h2>
+      </div>
+      <div class="card-body" id="prn-container">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ── Step 4: Subject Names ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="step">4</div>
+        <h2>Subject Names</h2>
+      </div>
+      <div class="card-body">
+        <div id="subject-table-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Step 5: Teacher Names per Division ── -->
+    <div class="card">
+      <div class="card-header">
+        <div class="step">5</div>
+        <h2>Faculty Names per Division</h2>
+      </div>
+      <div class="card-body">
+        <div class="tab-bar" id="teacher-tabs"></div>
+        <div id="teacher-panels"></div>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <span class="submit-note">All data is processed server-side and not stored except result metrics.</span>
+      <button type="submit" class="btn-primary">
+        <span>⚡</span> Process Results
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  // ── File upload filename display ──────────────────────────────────────────
+  function showFilename(input, targetId) {
+    const el = document.getElementById(targetId);
+    if (input.files && input.files[0]) {
+      el.textContent = '✓ ' + input.files[0].name;
+    }
+  }
+
+  // ── Build division PRN upload fields ─────────────────────────────────────
+  function updateDivisions() {
+    const n = parseInt(document.getElementById('no_of_div').value);
+    const container = document.getElementById('prn-container');
+    container.innerHTML = '';
+    for (let i = 1; i <= n; i++) {
+      container.innerHTML += `
+        <div class="division-block">
+          <div class="division-block-header">Division ${i}</div>
+          <div class="division-block-body">
+            <div class="form-row cols-2">
+              <div class="field">
+                <label>Division Name</label>
+                <input type="text" name="division_${i}_name" placeholder="A" value="${String.fromCharCode(64+i)}" maxlength="5" style="text-transform:uppercase" />
+              </div>
+              <div class="field">
+                <label>PRN List Excel <span class="optional-tag">Optional</span></label>
+                <input type="file" name="prn_file_${i}" accept=".xlsx,.xls" />
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+    buildTeacherPanels();
+  }
+
+  // ── Build subject name table ──────────────────────────────────────────────
+  function buildSubjectTable() {
+    const theory    = parseInt(document.getElementById('num_theory').value) || 0;
+    const practical = parseInt(document.getElementById('num_practical').value) || 0;
+    const elective  = parseInt(document.getElementById('num_elective').value) || 0;
+    const total     = theory + practical + elective;
+
+    let html = `<table class="subject-table">
+      <thead><tr>
+        <th style="width:50px">#</th>
+        <th style="width:90px">Type</th>
+        <th>Subject Name</th>
+      </tr></thead><tbody>`;
+
+    for (let i = 1; i <= total; i++) {
+      let type, badge;
+      if (i <= theory) { type = 'Theory'; badge = '<span class="badge-theory">Theory</span>'; }
+      else if (i <= theory + practical) { type = 'Practical'; badge = '<span class="badge-practical">Practical</span>'; }
+      else { type = 'Elective'; badge = '<span class="badge-elective">Elective</span>'; }
+
+      html += `<tr>
+        <td style="color:var(--muted);font-weight:600">${i}</td>
+        <td>${badge}</td>
+        <td><input type="text" name="subject_${i}" placeholder="Enter subject name" required /></td>
+      </tr>`;
+    }
+    html += '</tbody></table>';
+    document.getElementById('subject-table-container').innerHTML = html;
+    buildTeacherPanels();
+  }
+
+  // ── Build teacher panels ──────────────────────────────────────────────────
+  function buildTeacherPanels() {
+    const n = parseInt(document.getElementById('no_of_div').value);
+    const theory    = parseInt(document.getElementById('num_theory').value) || 0;
+    const practical = parseInt(document.getElementById('num_practical').value) || 0;
+    const elective  = parseInt(document.getElementById('num_elective').value) || 0;
+    const total     = theory + practical + elective;
+
+    // Build tabs
+    const tabBar = document.getElementById('teacher-tabs');
+    tabBar.innerHTML = '';
+    for (let i = 1; i <= n; i++) {
+      const divName = document.querySelector(`input[name="division_${i}_name"]`)?.value || String.fromCharCode(64+i);
+      tabBar.innerHTML += `<button type="button" class="tab-btn ${i===1?'active':''}" onclick="showTeacherPanel(${i})" id="tab-btn-${i}">Division ${divName}</button>`;
+    }
+
+    // Build panels
+    const panels = document.getElementById('teacher-panels');
+    panels.innerHTML = '';
+    for (let i = 1; i <= n; i++) {
+      let rows = '';
+      for (let j = 1; j <= total; j++) {
+        let badge;
+        if (j <= theory) badge = '<span class="badge-theory">Theory</span>';
+        else if (j <= theory + practical) badge = '<span class="badge-practical">Practical</span>';
+        else badge = '<span class="badge-elective">Elective</span>';
+
+        rows += `<tr>
+          <td style="color:var(--muted);font-weight:600">${j}</td>
+          <td>${badge}</td>
+          <td><input type="text" name="teacher_div${i}_${j}" placeholder="Faculty name (optional)" /></td>
+        </tr>`;
+      }
+      panels.innerHTML += `
+        <div class="teacher-panel ${i===1?'active':''}" id="teacher-panel-${i}">
+          <table class="subject-table">
+            <thead><tr>
+              <th style="width:50px">#</th>
+              <th style="width:90px">Type</th>
+              <th>Faculty Name for Division</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+  }
+
+  function showTeacherPanel(idx) {
+    document.querySelectorAll('.teacher-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`teacher-panel-${idx}`)?.classList.add('active');
+    document.getElementById(`tab-btn-${idx}`)?.classList.add('active');
+  }
+
+  // Init on load
+  window.addEventListener('DOMContentLoaded', () => {
+    updateDivisions();
+    buildSubjectTable();
+  });
+</script>
+</body>
+</html>
