@@ -3,224 +3,458 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Result Analyzer — Upload</title>
+  <title>Result Analyzer — SIES Graduate School of Technology</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Serif+4:opsz@8..60&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --navy:      #0f1c35;
-      --navy-mid:  #1a2e52;
-      --blue:      #2563eb;
-      --blue-lt:   #3b82f6;
-      --accent:    #f59e0b;
-      --bg:        #f0f4f8;
-      --surface:   #ffffff;
-      --border:    #d1dae7;
-      --text:      #1e293b;
-      --muted:     #64748b;
-      --success:   #10b981;
-      --error:     #ef4444;
-      --radius:    10px;
+      /* ── Institutional palette ── */
+      --navy:       #0b1933;
+      --navy-deep:  #060f22;
+      --navy-mid:   #142747;
+      --navy-line:  #233a5e;
+      --gold:       #c9972a;
+      --gold-soft:  #e0b765;
+      --gold-dim:   #8a6a23;
+      --parchment:  #faf8f3;
+      --paper:      #ffffff;
+      --ink:        #1a2332;
+      --ink-soft:   #5a6378;
+      --hairline:   #e4ddd0;
+      --success:    #1f7a4d;
+      --success-bg: #eef6f0;
+      --error:      #a3342a;
+      --error-bg:   #fbeeec;
+      --radius:     3px;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      background: var(--parchment);
+      color: var(--ink);
       min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
     }
 
-    /* ── Top bar ── */
-    .topbar {
-      background: var(--navy);
-      padding: 0 2rem;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
+    /* Visible parchment texture + warm watermark glow behind the page,
+       so the wide margins read as intentional "document with breathing
+       room" rather than an empty template. Fixed so it doesn't scroll. */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(11,25,51,0.11) 1.3px, transparent 0);
+      background-size: 24px 24px;
     }
-    .topbar-logo {
-      font-family: 'DM Serif Display', serif;
-      font-size: 1.2rem;
-      color: white;
+    body::after {
+      content: '';
+      position: fixed;
+      top: 8%;
+      right: -8%;
+      width: 620px;
+      height: 620px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background: radial-gradient(circle, var(--gold) 0%, transparent 68%);
+    }
+
+    h1, h2, h3, .display {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
       letter-spacing: 0.01em;
     }
-    .topbar-logo span { color: var(--accent); }
-    .topbar-badge {
-      background: var(--navy-mid);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: rgba(255,255,255,0.6);
-      font-size: 0.7rem;
-      padding: 2px 10px;
-      border-radius: 99px;
-      letter-spacing: 0.06em;
+
+    /* ══════════════════════════ LETTERHEAD ══════════════════════════ */
+
+    .letterhead {
+      background: var(--navy);
+      background-image:
+        radial-gradient(ellipse 700px 280px at 12% -20%, rgba(201,151,42,0.16), transparent 65%);
+      border-bottom: 3px solid var(--gold);
+      position: relative;
+    }
+
+    .letterhead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.6rem 2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    /* The real SIES logo is a wide horizontal lockup (sun mark + text +
+       teal box). A circular badge crops it badly — instead it sits on
+       a plain rectangular white plate sized to its natural proportions,
+       which reads correctly on the navy letterhead. */
+    .emblem-plate {
+      background: var(--paper);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 0.4rem 0.7rem;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+    .emblem {
+      height: 46px;
+      width: auto;
+      display: block;
+    }
+
+    .letterhead-text { flex: 1; min-width: 0; }
+
+    .institute-name {
+      color: var(--paper);
+      font-size: 1.5rem;
+      line-height: 1.15;
+      font-weight: 600;
+    }
+    .institute-sub {
+      color: var(--gold-soft);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+    .institute-tagline {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.72rem;
+      font-style: italic;
+      font-family: 'Source Serif 4', serif;
+      margin-top: 0.15rem;
     }
 
-    /* ── Page layout ── */
+    .letterhead-system {
+      text-align: right;
+      border-left: 1px solid rgba(255,255,255,0.15);
+      padding-left: 1.25rem;
+      flex-shrink: 0;
+    }
+    .system-label {
+      color: rgba(255,255,255,0.42);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .system-name {
+      color: var(--paper);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    .letterhead-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.6rem;
+      flex-shrink: 0;
+      margin-left: 0.5rem;
+    }
+    .letterhead-nav a {
+      color: rgba(255,255,255,0.62);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      padding-bottom: 0.15rem;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .letterhead-nav a:hover,
+    .letterhead-nav a.active {
+      color: var(--gold-soft);
+      border-bottom-color: var(--gold);
+    }
+
+    @media (max-width: 760px) {
+      .letterhead-nav { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .letterhead-system { display: none; }
+      .institute-name { font-size: 1.2rem; }
+    }
+
+    /* ══════════════════════════ PAGE ══════════════════════════ */
+
     .page {
-      max-width: 860px;
-      margin: 2.5rem auto;
-      padding: 0 1.5rem 4rem;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2.75rem 1.5rem 5rem;
+      position: relative;
+      z-index: 1;
     }
 
+  .page-intro {
+      margin-bottom: 2.25rem;
+      padding-bottom: 1.5rem;
+      padding-left: 1.1rem;
+      border-bottom: 1px solid var(--hairline);
+      border-left: 2px solid var(--gold);
+      position: relative;
+    }
+    .page-eyebrow {
+      color: var(--gold-dim);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
     .page-title {
-      font-family: 'DM Serif Display', serif;
       font-size: 2rem;
       color: var(--navy);
-      margin-bottom: 0.4rem;
     }
-    .page-sub {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 2.5rem;
+    .page-desc {
+      color: var(--ink-soft);
+      font-size: 0.94rem;
+      margin-top: 0.6rem;
+      max-width: 560px;
+      line-height: 1.55;
     }
 
-    /* ── Flash messages ── */
+    /* ── Flash ── */
     .flash {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      padding: 0.8rem 1.2rem;
+      background: var(--error-bg);
+      border: 1px solid #e3b8b2;
+      border-left: 3px solid var(--error);
+      color: var(--error);
+      padding: 0.85rem 1.1rem;
       border-radius: var(--radius);
       margin-bottom: 1.5rem;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
-    /* ── Cards ── */
+    /* ══════════════════════════ STEP CARDS ══════════════════════════ */
+
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--paper);
+      border: 1px solid var(--hairline);
       border-radius: var(--radius);
       margin-bottom: 1.5rem;
       overflow: hidden;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      box-shadow: 0 1px 2px rgba(11,25,51,0.04);
     }
+
     .card-header {
       background: var(--navy);
-      padding: 0.9rem 1.4rem;
+      padding: 1rem 1.5rem;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.9rem;
+      position: relative;
     }
-    .card-header .step {
-      background: var(--accent);
-      color: var(--navy);
-      font-weight: 700;
-      font-size: 0.75rem;
-      width: 22px; height: 22px;
+    .card-header::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold) 0%, transparent 45%);
+    }
+    .card-header .seal {
+      width: 28px; height: 28px;
+      border: 1.5px solid var(--gold);
       border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--gold-soft);
+      position: relative;
     }
     .card-header h2 {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.95rem;
+      font-size: 1.08rem;
       font-weight: 600;
-      color: white;
+      color: var(--paper);
       letter-spacing: 0.01em;
     }
-    .card-body { padding: 1.4rem; }
+    .card-header .card-tag {
+      margin-left: auto;
+      font-size: 0.66rem;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .card-body { padding: 1.6rem; }
 
-    /* ── Form elements ── */
+    /* ── Form fields ── */
     .form-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1rem;
+      gap: 1.1rem;
+      margin-bottom: 1.1rem;
     }
     .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
     .form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-row:last-child { margin-bottom: 0; }
 
-    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field { display: flex; flex-direction: column; gap: 0.4rem; }
     .field label {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--ink-soft);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
     }
+    .field label .req { color: var(--error); margin-left: 2px; }
+
     .field input, .field select {
-      border: 1.5px solid var(--border);
-      border-radius: 6px;
-      padding: 0.55rem 0.75rem;
-      font-size: 0.9rem;
-      font-family: 'DM Sans', sans-serif;
-      color: var(--text);
-      background: white;
-      transition: border-color 0.15s;
+      border: 1px solid #d4cdbe;
+      border-radius: var(--radius);
+      padding: 0.6rem 0.8rem;
+      font-size: 0.92rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      transition: border-color 0.15s, box-shadow 0.15s;
       outline: none;
     }
+    .field select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-color: var(--paper);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23c9972a' stroke-width='2.4'%3E%3Cpath d='M5 7.5l5 5 5-5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      background-size: 14px;
+      padding-right: 2.3rem;
+      cursor: pointer;
+      min-width: 100%;
+    }
+    .field select::-ms-expand { display: none; }
+    .field select:hover { border-color: var(--gold-dim); }
     .field input:focus, .field select:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+      border-color: var(--gold-dim);
+      box-shadow: 0 0 0 3px rgba(201,151,42,0.13);
     }
     .field input[type="file"] {
       padding: 0.4rem 0.6rem;
       cursor: pointer;
+      font-size: 0.83rem;
+      color: var(--ink-soft);
+    }
+    /* Custom-styled "Browse" button for native file inputs (e.g. PRN
+       upload in Division Setup) so they match the rest of the form
+       instead of showing the raw OS file-picker button. */
+    .field input[type="file"]::file-selector-button,
+    .subject-table input[type="file"]::file-selector-button {
+      background: var(--navy);
+      color: var(--paper);
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.4rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      margin-right: 0.7rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .field input[type="file"]::file-selector-button:hover {
+      background: var(--navy-deep);
+    }
+    .field-hint {
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      margin-top: 0.1rem;
     }
 
     /* ── Upload zone ── */
     .upload-zone {
-      border: 2px dashed var(--border);
+      border: 1.5px dashed #c9b896;
       border-radius: var(--radius);
-      padding: 1.4rem;
+      padding: 1.3rem;
       text-align: center;
-      background: #f8fafc;
+      background: #fcfaf6;
       transition: border-color 0.2s, background 0.2s;
       cursor: pointer;
       position: relative;
     }
-    .upload-zone:hover, .upload-zone.dragover {
-      border-color: var(--blue);
-      background: #eff6ff;
+    .upload-zone:hover {
+      border-color: var(--gold-dim);
+      background: #fbf5e9;
     }
     .upload-zone input[type="file"] {
       position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
     }
-    .upload-zone .uz-icon { font-size: 2rem; margin-bottom: 0.4rem; }
-    .upload-zone .uz-label {
-      font-size: 0.85rem; font-weight: 600; color: var(--blue);
+    .upload-zone .uz-icon {
+      width: 30px; height: 30px;
+      margin: 0 auto 0.5rem;
+      color: var(--gold-dim);
     }
-    .upload-zone .uz-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+    .upload-zone .uz-label {
+      font-size: 0.85rem; font-weight: 600; color: var(--navy);
+    }
+    .upload-zone .uz-sub { font-size: 0.74rem; color: var(--ink-soft); margin-top: 0.2rem; }
     .upload-zone .uz-filename {
-      margin-top: 0.5rem; font-size: 0.8rem; color: var(--success); font-weight: 600;
+      margin-top: 0.5rem; font-size: 0.79rem; color: var(--success); font-weight: 600;
     }
 
-    /* ── Divider ── */
-    .section-divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 1.2rem 0;
+    /* ── MDM notice ── */
+    .mdm-notice {
+      background: #fbf5e9;
+      border: 1px solid var(--gold);
+      border-left: 3px solid var(--gold-dim);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.1rem;
+      font-size: 0.83rem;
+      color: #5c4314;
+      margin-top: 1rem;
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-start;
     }
+    .mdm-notice svg { flex-shrink: 0; margin-top: 0.1rem; color: var(--gold-dim); width: 17px; height: 17px; }
+    .mdm-notice strong { display: block; margin-bottom: 0.2rem; color: var(--navy); font-weight: 700; }
+
+    /* ── Section divider/label ── */
+    .section-divider { border: none; border-top: 1px solid var(--hairline); margin: 1.4rem 0; }
     .section-label {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--gold-dim);
       text-transform: uppercase;
       letter-spacing: 0.07em;
       margin-bottom: 0.8rem;
     }
 
-    /* ── Dynamic division/subject blocks ── */
+    /* ── Division blocks ── */
     .division-block {
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
       overflow: hidden;
       margin-bottom: 1rem;
     }
     .division-block-header {
       background: var(--navy-mid);
-      padding: 0.6rem 1rem;
+      padding: 0.65rem 1rem;
       font-size: 0.85rem;
       font-weight: 600;
-      color: white;
+      color: var(--paper);
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 0.01em;
     }
     .division-block-body { padding: 1rem; }
 
-    /* ── Subject table ── */
+    /* ── Subject/teacher table ── */
     .subject-table {
       width: 100%;
       border-collapse: collapse;
@@ -228,269 +462,299 @@
       margin-top: 0.5rem;
     }
     .subject-table th {
-      background: #f1f5f9;
-      padding: 0.5rem 0.75rem;
+      background: #f4f0e6;
+      padding: 0.55rem 0.75rem;
       text-align: left;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--ink-soft);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      border-bottom: 2px solid var(--border);
+      border-bottom: 1.5px solid var(--hairline);
     }
     .subject-table td {
       padding: 0.5rem 0.75rem;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid #f1ece1;
     }
     .subject-table tr:last-child td { border-bottom: none; }
     .subject-table input {
-      border: 1.5px solid var(--border);
-      border-radius: 5px;
-      padding: 0.4rem 0.6rem;
+      border: 1px solid #d4cdbe;
+      border-radius: var(--radius);
+      padding: 0.42rem 0.6rem;
       font-size: 0.85rem;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       width: 100%;
       outline: none;
     }
     .subject-table input:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 2px rgba(37,99,235,0.1);
+      border-color: var(--gold-dim);
+      box-shadow: 0 0 0 2px rgba(201,151,42,0.13);
     }
-    .badge-theory {
-      background: #dbeafe; color: #1d4ed8;
-      font-size: 0.65rem; font-weight: 700; padding: 1px 7px;
+
+    .badge-theory, .badge-mdm {
+      font-size: 0.62rem; font-weight: 700; padding: 2px 8px;
       border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em;
+      white-space: nowrap;
     }
-    .badge-practical {
-      background: #d1fae5; color: #065f46;
-      font-size: 0.65rem; font-weight: 700; padding: 1px 7px;
-      border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em;
-    }
-    .badge-elective {
-      background: #fef3c7; color: #92400e;
-      font-size: 0.65rem; font-weight: 700; padding: 1px 7px;
-      border-radius: 99px; text-transform: uppercase; letter-spacing: 0.05em;
-    }
+    .badge-theory { background: #e4eaf2; color: var(--navy-mid); }
+    .badge-mdm    { background: #f3e4c2; color: var(--gold-dim); }
 
     /* ── Buttons ── */
     .btn-primary {
-      background: var(--blue);
-      color: white;
-      border: none;
-      padding: 0.75rem 2rem;
-      border-radius: 8px;
-      font-size: 1rem;
+      background: var(--navy);
+      color: var(--paper);
+      border: 1px solid var(--navy);
+      padding: 0.8rem 2.1rem;
+      border-radius: var(--radius);
+      font-size: 0.94rem;
       font-weight: 600;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
+      letter-spacing: 0.01em;
     }
-    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:hover { background: var(--navy-deep); }
     .btn-primary:active { transform: scale(0.98); }
-
-    .btn-secondary {
-      background: white;
-      color: var(--navy);
-      border: 1.5px solid var(--border);
-      padding: 0.55rem 1.2rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      font-family: 'DM Sans', sans-serif;
-      cursor: pointer;
-      transition: border-color 0.15s;
-    }
-    .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-primary svg { width: 16px; height: 16px; color: var(--gold-soft); }
 
     .submit-row {
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 1rem;
-      margin-top: 1rem;
+      gap: 1.2rem;
+      margin-top: 0.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--hairline);
     }
-    .submit-note { font-size: 0.8rem; color: var(--muted); }
+    .submit-note { font-size: 0.78rem; color: var(--ink-soft); font-style: italic; }
 
-    /* ── Optional tag ── */
     .optional-tag {
-      font-size: 0.7rem;
-      background: #f1f5f9;
-      color: var(--muted);
-      padding: 1px 8px;
+      font-size: 0.66rem;
+      background: #f1ece1;
+      color: var(--ink-soft);
+      padding: 2px 9px;
       border-radius: 99px;
-      margin-left: 0.4rem;
-      font-weight: 500;
+      margin-left: 0.45rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: none;
     }
 
-    /* ── Tabs for divisions ── */
-    .tab-bar {
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
+    /* ── Tabs ── */
+    .tab-bar { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem; }
     .tab-btn {
-      background: #f1f5f9;
-      border: 1.5px solid var(--border);
-      border-radius: 6px;
-      padding: 0.4rem 1rem;
+      background: #f4f0e6;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 0.45rem 1.1rem;
       font-size: 0.82rem;
       font-weight: 600;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       cursor: pointer;
-      color: var(--muted);
+      color: var(--ink-soft);
       transition: all 0.15s;
     }
     .tab-btn.active, .tab-btn:hover {
       background: var(--navy);
-      color: white;
+      color: var(--paper);
       border-color: var(--navy);
     }
-
     .teacher-panel { display: none; }
     .teacher-panel.active { display: block; }
 
     @media (max-width: 600px) {
       .form-row.cols-2, .form-row.cols-3 { grid-template-columns: 1fr; }
+      .page { padding: 2rem 1.1rem 4rem; }
     }
   </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="topbar-logo">Result<span>Analyzer</span></div>
-  <div class="topbar-badge">Autonomous System</div>
-</div>
+<header class="letterhead">
+  <div class="letterhead-inner">
+    <div class="emblem-plate">
+      <img class="emblem" src="https://siesgst.edu.in/images/sies_gst_logonew.jpg" alt="SIES GST Logo" />
+    </div>
+    <div class="letterhead-text">
+      <div class="institute-name">SIES Graduate School of Technology</div>
+      <div class="institute-sub">Department of Computer Engineering · Autonomous</div>
+      <div class="institute-tagline">Rise with Education</div>
+    </div>
+    <nav class="letterhead-nav">
+      <a href="/" class="active">Configure</a>
+      <a href="/instructions">Instructions</a>
+      <a href="/about">About</a>
+    </nav>
+    <div class="letterhead-system">
+      <div class="system-label">Examination Cell</div>
+      <div class="system-name">Result Analyzer</div>
+    </div>
+  </div>
+</header>
 
 <div class="page">
-  <h1 class="page-title">Configure & Upload</h1>
-  <p class="page-sub">Fill in the details and upload your exam Excel files to generate the result analysis.</p>
+
+  <div class="page-intro">
+    <div class="page-eyebrow">Result Analysis — Configuration</div>
+    <h1 class="page-title">Configure & Upload</h1>
+    <p class="page-desc">Enter the academic details below and upload the examination files. The system will compute grade distribution, KT status, and topper lists, and generate the formatted result analysis workbook.</p>
+  </div>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for cat, msg in messages %}
-      <div class="flash">⚠ {{ msg }}</div>
+      <div class="flash">{{ msg }}</div>
     {% endfor %}
   {% endwith %}
 
   <form id="main-form" method="POST" action="/" enctype="multipart/form-data">
 
-    <!-- ── Step 1: Basic Info ── -->
+    <input type="hidden" name="mdm_course_index" id="mdm_course_index" value="0" />
+
+    <!-- ── Step 1: Academic Details ── -->
     <div class="card">
       <div class="card-header">
-        <div class="step">1</div>
+        <div class="seal">I</div>
         <h2>Academic Details</h2>
+        <span class="card-tag">Step 1</span>
       </div>
       <div class="card-body">
         <div class="form-row cols-3">
           <div class="field">
-            <label>Academic Year</label>
-            <input type="text" name="year" placeholder="2024-25" required pattern="\d{4}-\d{2}" title="Format: 2024-25" />
+            <label>Academic Year<span class="req">*</span></label>
+            <input type="text" name="year" placeholder="2025-26" required pattern="\d{4}-\d{2}" title="Format: 2025-26" />
           </div>
           <div class="field">
-            <label>Semester</label>
-            <select name="semester" required>
+            <label>Semester<span class="req">*</span></label>
+            <select name="semester" id="semester-select" required onchange="onSemesterChange()">
               {% for s in range(1, 9) %}
               <option value="{{ s }}" {% if s == 3 %}selected{% endif %}>Semester {{ s }}</option>
               {% endfor %}
             </select>
           </div>
           <div class="field">
-            <label>Branch</label>
+            <label>Branch<span class="req">*</span></label>
             <input type="text" name="branch" placeholder="CE" required maxlength="10" style="text-transform:uppercase" />
           </div>
         </div>
-        <div class="form-row cols-3">
+        <div class="form-row cols-2">
           <div class="field">
             <label>No. of Divisions</label>
             <select name="no_of_divisions" id="no_of_div" onchange="updateDivisions()">
-              <option value="1" selected>1</option>
+              <option value="1">1</option>
               <option value="2">2</option>
-              <option value="3">3</option>
+              <option value="3" selected>3</option>
               <option value="4">4</option>
             </select>
           </div>
           <div class="field">
             <label>Theory Subjects</label>
             <input type="number" name="num_theory" id="num_theory" value="5" min="1" max="10" onchange="buildSubjectTable()" />
-          </div>
-          <div class="field">
-            <label>Practical Subjects</label>
-            <input type="number" name="num_practical" id="num_practical" value="5" min="0" max="10" onchange="buildSubjectTable()" />
-          </div>
-        </div>
-        <div class="form-row cols-3">
-          <div class="field">
-            <label>Elective Subjects</label>
-            <input type="number" name="num_elective" id="num_elective" value="1" min="0" max="5" onchange="buildSubjectTable()" />
+            <div class="field-hint">Include MDM as one theory subject, if applicable.</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ── Step 2: Excel Uploads ── -->
+    <!-- ── Step 2: Examination Files ── -->
     <div class="card">
       <div class="card-header">
-        <div class="step">2</div>
-        <h2>Exam Files</h2>
+        <div class="seal">II</div>
+        <h2>Examination Files</h2>
+        <span class="card-tag">Step 2</span>
       </div>
       <div class="card-body">
         <div class="form-row cols-2">
           <div>
             <div class="section-label">Main Exam Excel <span style="color:var(--error)">*</span></div>
-            <div class="upload-zone" id="main-zone">
+            <div class="upload-zone">
               <input type="file" name="main_excel" accept=".xlsx,.xls" required onchange="showFilename(this,'main-filename')" />
-              <div class="uz-icon">📊</div>
+              <svg class="uz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 13l3-3 3 3M12 10v8M20 16.5A4.5 4.5 0 0016.5 12h-.41A6 6 0 105.6 14.94" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <div class="uz-label">Click or drag to upload</div>
-              <div class="uz-sub">Main examination result sheet (.xlsx)</div>
+              <div class="uz-sub">Main examination result sheet (.xlsx / .xls)</div>
               <div class="uz-filename" id="main-filename"></div>
             </div>
           </div>
           <div>
             <div class="section-label">Reexam Excel <span class="optional-tag">Optional</span></div>
-            <div class="upload-zone" id="reexam-zone">
+            <div class="upload-zone">
               <input type="file" name="reexam_excel" accept=".xlsx,.xls" onchange="showFilename(this,'reexam-filename')" />
-              <div class="uz-icon">📋</div>
+              <svg class="uz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 13l3-3 3 3M12 10v8M20 16.5A4.5 4.5 0 0016.5 12h-.41A6 6 0 105.6 14.94" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <div class="uz-label">Click or drag to upload</div>
-              <div class="uz-sub">KT / reexam result sheet (.xlsx)</div>
+              <div class="uz-sub">KT / reexam result sheet (.xlsx / .xls)</div>
               <div class="uz-filename" id="reexam-filename"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MDM upload — shown only for Sem 4+ -->
+        <div id="mdm-upload-section" style="display:none; margin-top:1.2rem;">
+          <hr class="section-divider" />
+          <div class="section-label">
+            MDM Student List
+            <span id="mdm-required-tag" class="optional-tag">Required for Sem 4</span>
+          </div>
+          <div class="upload-zone">
+            <input type="file" name="mdm_excel" id="mdm-excel-input" accept=".xlsx,.xls" onchange="showFilename(this,'mdm-filename')" />
+            <svg class="uz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5zm4 2.5V17a6 2 0 0012 0v-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="uz-label">Click or drag to upload</div>
+            <div class="uz-sub" id="mdm-upload-sub">MDM mapping Excel — one sheet per minor group</div>
+            <div class="uz-filename" id="mdm-filename"></div>
+          </div>
+          <div class="mdm-notice" id="mdm-notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01" stroke-linecap="round"/></svg>
+            <div>
+              <strong id="mdm-notice-title">Semester 4 — Upload required</strong>
+              <span id="mdm-notice-body">Upload the MDM student list Excel (one sheet per minor group, e.g. SDC and CM sheets). This is saved permanently — you won't need to upload it again for Sem 5, 6, or 7.</span>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ── Step 3: PRN Lists per Division ── -->
+    <!-- ── Step 3: Division Setup ── -->
     <div class="card">
       <div class="card-header">
-        <div class="step">3</div>
-        <h2>Division PRN Lists <span class="optional-tag">Optional — falls back to sheet DIVISIONCODE</span></h2>
+        <div class="seal">III</div>
+        <h2>Division Setup</h2>
+        <span class="card-tag">Step 3</span>
       </div>
-      <div class="card-body" id="prn-container">
-        <!-- Populated by JS -->
+      <div class="card-body">
+        <div class="section-label">Roll List Excel <span class="optional-tag">Recommended — auto-splits divisions</span></div>
+        <div class="upload-zone" style="margin-bottom:1.2rem">
+          <input type="file" name="roll_list_excel" accept=".xlsx,.xls" onchange="showFilename(this,'roll-list-filename')" />
+          <svg class="uz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 13l3-3 3 3M12 10v8M20 16.5A4.5 4.5 0 0016.5 12h-.41A6 6 0 105.6 14.94" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="uz-label">Click or drag to upload</div>
+          <div class="uz-sub">Roll list with ROLLNO + DIVISION columns — auto-splits C, D, E etc.</div>
+          <div class="uz-filename" id="roll-list-filename"></div>
+        </div>
+
+        <div class="section-label" style="margin-bottom:0.5rem">— or manually assign roll numbers per division below —</div>
+
+        <div id="prn-container"></div>
       </div>
     </div>
 
     <!-- ── Step 4: Subject Names ── -->
     <div class="card">
       <div class="card-header">
-        <div class="step">4</div>
+        <div class="seal">IV</div>
         <h2>Subject Names</h2>
+        <span class="card-tag">Step 4</span>
       </div>
       <div class="card-body">
-        <div id="subject-table-container">
-          <!-- Populated by JS -->
-        </div>
+        <div id="subject-table-container"></div>
       </div>
     </div>
 
-    <!-- ── Step 5: Teacher Names per Division ── -->
+    <!-- ── Step 5: Faculty Names ── -->
     <div class="card">
       <div class="card-header">
-        <div class="step">5</div>
+        <div class="seal">V</div>
         <h2>Faculty Names per Division</h2>
+        <span class="card-tag">Step 5</span>
       </div>
       <div class="card-body">
         <div class="tab-bar" id="teacher-tabs"></div>
@@ -499,9 +763,10 @@
     </div>
 
     <div class="submit-row">
-      <span class="submit-note">All data is processed server-side and not stored except result metrics.</span>
+      <span class="submit-note">Files are processed server-side and only result metrics are retained.</span>
       <button type="submit" class="btn-primary">
-        <span>⚡</span> Process Results
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Process Results
       </button>
     </div>
 
@@ -509,7 +774,33 @@
 </div>
 
 <script>
-  // ── File upload filename display ──────────────────────────────────────────
+  const MDM_FROM_SEM = 4;
+  const MDM_SLOT     = 5;
+
+  function onSemesterChange() {
+    const sem = parseInt(document.getElementById('semester-select').value);
+    const hasMDM = sem >= MDM_FROM_SEM;
+
+    document.getElementById('mdm_course_index').value = hasMDM ? MDM_SLOT : 0;
+
+    const mdmSection = document.getElementById('mdm-upload-section');
+    mdmSection.style.display = hasMDM ? 'block' : 'none';
+
+    if (hasMDM) {
+      const isSem4 = sem === MDM_FROM_SEM;
+      document.getElementById('mdm-required-tag').textContent =
+        isSem4 ? 'Required for Sem 4' : 'Optional — loaded from records';
+      document.getElementById('mdm-notice-title').textContent =
+        isSem4 ? 'Semester 4 — Upload required' : `Semester ${sem} — Upload optional`;
+      document.getElementById('mdm-notice-body').textContent =
+        isSem4
+          ? "Upload the MDM student list Excel (one sheet per minor group, e.g. SDC and CM sheets). This is saved permanently — you won't need to upload it again for Sem 5, 6, or 7."
+          : 'Student minor tracks were saved when Sem 4 was processed. You can skip this upload. Only re-upload if student tracks were corrected.';
+    }
+
+    buildSubjectTable();
+  }
+
   function showFilename(input, targetId) {
     const el = document.getElementById(targetId);
     if (input.files && input.files[0]) {
@@ -517,7 +808,6 @@
     }
   }
 
-  // ── Build division PRN upload fields ─────────────────────────────────────
   function updateDivisions() {
     const n = parseInt(document.getElementById('no_of_div').value);
     const container = document.getElementById('prn-container');
@@ -533,7 +823,7 @@
                 <input type="text" name="division_${i}_name" placeholder="A" value="${String.fromCharCode(64+i)}" maxlength="5" style="text-transform:uppercase" />
               </div>
               <div class="field">
-                <label>PRN List Excel <span class="optional-tag">Optional</span></label>
+                <label>Roll List Excel <span class="optional-tag">Optional</span></label>
                 <input type="file" name="prn_file_${i}" accept=".xlsx,.xls" />
               </div>
             </div>
@@ -543,46 +833,47 @@
     buildTeacherPanels();
   }
 
-  // ── Build subject name table ──────────────────────────────────────────────
   function buildSubjectTable() {
-    const theory    = parseInt(document.getElementById('num_theory').value) || 0;
-    const practical = parseInt(document.getElementById('num_practical').value) || 0;
-    const elective  = parseInt(document.getElementById('num_elective').value) || 0;
-    const total     = theory + practical + elective;
+    const theory  = parseInt(document.getElementById('num_theory').value) || 0;
+    const sem     = parseInt(document.getElementById('semester-select').value);
+    const hasMDM  = sem >= MDM_FROM_SEM;
+    const mdmSlot = MDM_SLOT;
 
     let html = `<table class="subject-table">
       <thead><tr>
         <th style="width:50px">#</th>
-        <th style="width:90px">Type</th>
+        <th style="width:110px">Type</th>
         <th>Subject Name</th>
       </tr></thead><tbody>`;
 
-    for (let i = 1; i <= total; i++) {
-      let type, badge;
-      if (i <= theory) { type = 'Theory'; badge = '<span class="badge-theory">Theory</span>'; }
-      else if (i <= theory + practical) { type = 'Practical'; badge = '<span class="badge-practical">Practical</span>'; }
-      else { type = 'Elective'; badge = '<span class="badge-elective">Elective</span>'; }
-
+    for (let i = 1; i <= theory; i++) {
+      const badge = (hasMDM && i === mdmSlot)
+        ? '<span class="badge-mdm">MDM</span>'
+        : '<span class="badge-theory">Theory</span>';
       html += `<tr>
-        <td style="color:var(--muted);font-weight:600">${i}</td>
+        <td style="color:var(--ink-soft);font-weight:600">${i}</td>
         <td>${badge}</td>
-        <td><input type="text" name="subject_${i}" placeholder="Enter subject name" required /></td>
+        <td><input type="text" name="subject_${i}" placeholder="${hasMDM && i === mdmSlot ? 'e.g. Multidisciplinary Minor (MDM-I)' : 'Enter subject name'}" required /></td>
       </tr>`;
     }
     html += '</tbody></table>';
     document.getElementById('subject-table-container').innerHTML = html;
+
+    // Hidden zero-value practicals/electives so the backend's existing
+    // total_subjects math still works without those steps shown.
+    let hidden = `<input type="hidden" name="num_practical" value="0" />
+                  <input type="hidden" name="num_elective" value="0" />`;
+    document.getElementById('subject-table-container').innerHTML += hidden;
+
     buildTeacherPanels();
   }
 
-  // ── Build teacher panels ──────────────────────────────────────────────────
   function buildTeacherPanels() {
-    const n = parseInt(document.getElementById('no_of_div').value);
-    const theory    = parseInt(document.getElementById('num_theory').value) || 0;
-    const practical = parseInt(document.getElementById('num_practical').value) || 0;
-    const elective  = parseInt(document.getElementById('num_elective').value) || 0;
-    const total     = theory + practical + elective;
+    const n      = parseInt(document.getElementById('no_of_div').value);
+    const theory = parseInt(document.getElementById('num_theory').value) || 0;
+    const sem    = parseInt(document.getElementById('semester-select').value);
+    const hasMDM = sem >= MDM_FROM_SEM;
 
-    // Build tabs
     const tabBar = document.getElementById('teacher-tabs');
     tabBar.innerHTML = '';
     for (let i = 1; i <= n; i++) {
@@ -590,19 +881,16 @@
       tabBar.innerHTML += `<button type="button" class="tab-btn ${i===1?'active':''}" onclick="showTeacherPanel(${i})" id="tab-btn-${i}">Division ${divName}</button>`;
     }
 
-    // Build panels
     const panels = document.getElementById('teacher-panels');
     panels.innerHTML = '';
     for (let i = 1; i <= n; i++) {
       let rows = '';
-      for (let j = 1; j <= total; j++) {
-        let badge;
-        if (j <= theory) badge = '<span class="badge-theory">Theory</span>';
-        else if (j <= theory + practical) badge = '<span class="badge-practical">Practical</span>';
-        else badge = '<span class="badge-elective">Elective</span>';
-
+      for (let j = 1; j <= theory; j++) {
+        const badge = (hasMDM && j === MDM_SLOT)
+          ? '<span class="badge-mdm">MDM</span>'
+          : '<span class="badge-theory">Theory</span>';
         rows += `<tr>
-          <td style="color:var(--muted);font-weight:600">${j}</td>
+          <td style="color:var(--ink-soft);font-weight:600">${j}</td>
           <td>${badge}</td>
           <td><input type="text" name="teacher_div${i}_${j}" placeholder="Faculty name (optional)" /></td>
         </tr>`;
@@ -612,7 +900,7 @@
           <table class="subject-table">
             <thead><tr>
               <th style="width:50px">#</th>
-              <th style="width:90px">Type</th>
+              <th style="width:110px">Type</th>
               <th>Faculty Name for Division</th>
             </tr></thead>
             <tbody>${rows}</tbody>
@@ -628,8 +916,8 @@
     document.getElementById(`tab-btn-${idx}`)?.classList.add('active');
   }
 
-  // Init on load
   window.addEventListener('DOMContentLoaded', () => {
+    onSemesterChange();
     updateDivisions();
     buildSubjectTable();
   });

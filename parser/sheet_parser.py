@@ -9,8 +9,11 @@ Expected structure:
   Row  7   : max marks
   Row  8   : pass marks
   Row  9+  : student data
+
+Supports both .xlsx (openpyxl) and legacy .xls (xlrd==1.2.0).
 """
 
+import os
 import openpyxl
 from parser.course_extractor import extract_courses
 
@@ -31,20 +34,54 @@ def _cell_val(row, idx):
         return ''
 
 
+def _load_rows_xls(filepath):
+    """Load all rows from a legacy .xls file using xlrd."""
+    import xlrd
+    wb = xlrd.open_workbook(filepath)
+    ws = wb.sheet_by_index(0)
+    all_rows = []
+    for i in range(ws.nrows):
+        row = []
+        for j in range(ws.ncols):
+            cell = ws.cell(i, j)
+            # xlrd cell types: 0=empty, 1=text, 2=number, 3=date, 4=bool, 5=error
+            if cell.ctype == 0:
+                row.append(None)
+            elif cell.ctype == 2:
+                # Return int if whole number, float otherwise
+                val = cell.value
+                row.append(int(val) if val == int(val) else val)
+            else:
+                row.append(cell.value)
+        all_rows.append(row)
+    return all_rows
+
+
+def _load_rows_xlsx(file_buffer):
+    """Load all rows from a .xlsx file using openpyxl."""
+    wb = openpyxl.load_workbook(file_buffer, data_only=True)
+    ws = wb.active
+    return [list(row) for row in ws.iter_rows(values_only=True)]
+
+
 def parse_sheet(file_buffer):
     """
-    file_buffer : file-like object (BytesIO or file path)
+    file_buffer : file path string (str) or file-like object (BytesIO)
     Returns     : (students, courses)
         students : list of dicts per student
         courses  : list of course dicts from extract_courses()
     """
-    wb = openpyxl.load_workbook(file_buffer, data_only=True)
-    ws = wb.active
-
-    # Convert worksheet to list of lists (0-indexed rows, 0-indexed cols)
-    all_rows = []
-    for row in ws.iter_rows(values_only=True):
-        all_rows.append(list(row))
+    # Detect format from extension if a file path string was given
+    print(f"DEBUG file_buffer: {file_buffer}")
+    if isinstance(file_buffer, str):
+        ext = os.path.splitext(file_buffer)[-1].lower()
+        if ext == '.xls':
+            all_rows = _load_rows_xls(file_buffer)
+        else:
+            all_rows = _load_rows_xlsx(file_buffer)
+    else:
+        # BytesIO or file-like — assume xlsx
+        all_rows = _load_rows_xlsx(file_buffer)
 
     if len(all_rows) < 10:
         raise ValueError("Excel file has fewer rows than expected.")

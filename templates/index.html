@@ -3,76 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Result Analyzer — Processing</title>
+  <title>Processing — Result Analyzer | SIES Graduate School of Technology</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Serif+4:opsz@8..60&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --navy:    #0f1c35;
-      --blue:    #2563eb;
-      --accent:  #f59e0b;
-      --bg:      #f0f4f8;
-      --surface: #ffffff;
-      --border:  #d1dae7;
-      --text:    #1e293b;
-      --muted:   #64748b;
-      --success: #10b981;
-      --error:   #ef4444;
+      --navy:       #0b1933;
+      --navy-deep:  #060f22;
+      --navy-mid:   #142747;
+      --gold:       #c9972a;
+      --gold-soft:  #e0b765;
+      --gold-dim:   #8a6a23;
+      --parchment:  #faf8f3;
+      --paper:      #ffffff;
+      --ink:        #1a2332;
+      --ink-soft:   #5a6378;
+      --hairline:   #e4ddd0;
+      --success:    #1f7a4d;
+      --success-bg: #eef6f0;
+      --error:      #a3342a;
+      --error-bg:   #fbeeec;
+      --radius:     3px;
     }
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      background: var(--parchment);
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
     }
 
-    .topbar {
+    /* Same visible texture as the rest of the site, so this page doesn't
+       feel like it dropped into a different product. */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(11,25,51,0.11) 1.3px, transparent 0);
+      background-size: 24px 24px;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      top: 8%;
+      right: -8%;
+      width: 620px;
+      height: 620px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background: radial-gradient(circle, var(--gold) 0%, transparent 68%);
+    }
+
+    h1, h2, .display {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+    }
+
+    /* ══════════════════════════ LETTERHEAD (same as form/instructions/about) ══════════════════════════ */
+
+    .letterhead {
       background: var(--navy);
-      padding: 0 2rem;
-      height: 60px;
+      background-image:
+        radial-gradient(ellipse 700px 280px at 12% -20%, rgba(201,151,42,0.16), transparent 65%);
+      border-bottom: 3px solid var(--gold);
+      position: relative;
+      z-index: 2;
+    }
+    .letterhead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.6rem 2rem 1.5rem;
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 1.25rem;
     }
-    .topbar-logo {
-      font-family: 'DM Serif Display', serif;
-      font-size: 1.2rem;
-      color: white;
+    .emblem-plate {
+      background: var(--paper);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 0.4rem 0.7rem;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
     }
-    .topbar-logo span { color: var(--accent); }
+    .emblem { height: 46px; width: auto; display: block; }
+    .letterhead-text { flex: 1; min-width: 0; }
+    .institute-name { color: var(--paper); font-size: 1.5rem; line-height: 1.15; font-weight: 600; }
+    .institute-sub {
+      color: var(--gold-soft);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+    .institute-tagline {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.72rem;
+      font-style: italic;
+      font-family: 'Source Serif 4', serif;
+      margin-top: 0.15rem;
+    }
+    .letterhead-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.6rem;
+      flex-shrink: 0;
+      margin-left: 0.5rem;
+    }
+    .letterhead-nav a {
+      color: rgba(255,255,255,0.62);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding-bottom: 0.15rem;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .letterhead-nav a:hover { color: var(--gold-soft); border-bottom-color: var(--gold); }
+    .letterhead-system {
+      text-align: right;
+      border-left: 1px solid rgba(255,255,255,0.15);
+      padding-left: 1.25rem;
+      flex-shrink: 0;
+    }
+    .system-label {
+      color: rgba(255,255,255,0.42);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .system-name {
+      color: var(--paper);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+    @media (max-width: 760px) { .letterhead-nav { display: none; } }
+    @media (max-width: 640px) {
+      .letterhead-system { display: none; }
+      .institute-name { font-size: 1.2rem; }
+    }
+
+    /* ══════════════════════════ CENTER CARD ══════════════════════════ */
 
     .center-wrap {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2rem;
+      padding: 2.5rem 1.5rem;
+      position: relative;
+      z-index: 1;
     }
 
     .process-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 3rem 2.5rem;
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 2.6rem 2.4rem;
       text-align: center;
-      max-width: 480px;
+      max-width: 500px;
       width: 100%;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      box-shadow: 0 4px 24px rgba(11,25,51,0.08);
+      position: relative;
+    }
+    /* Thin gold top edge — echoes the letterhead's gold rule, ties the
+       card visually to the institutional document language. */
+    .process-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--gold);
+      border-radius: var(--radius) var(--radius) 0 0;
     }
 
     /* ── Spinner ── */
-    .spinner-ring {
-      display: inline-block;
-      width: 64px;
-      height: 64px;
-      margin-bottom: 1.5rem;
-    }
+    .spinner-ring { display: inline-block; width: 60px; height: 60px; margin-bottom: 1.4rem; }
     .spinner-ring svg { animation: rotate 1.4s linear infinite; }
     .spinner-ring circle {
-      stroke: var(--blue);
+      stroke: var(--gold-dim);
       stroke-dasharray: 150, 200;
       stroke-dashoffset: -10;
       stroke-linecap: round;
@@ -85,33 +209,19 @@
       100% { stroke-dasharray: 89, 200; stroke-dashoffset: -124; }
     }
 
-    .process-title {
-      font-family: 'DM Serif Display', serif;
-      font-size: 1.6rem;
-      color: var(--navy);
-      margin-bottom: 0.5rem;
-    }
-    .process-sub {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 2rem;
-      line-height: 1.5;
-    }
+    .process-title { font-size: 1.5rem; color: var(--navy); margin-bottom: 0.5rem; }
+    .process-sub { color: var(--ink-soft); font-size: 0.9rem; margin-bottom: 1.8rem; line-height: 1.55; }
 
     /* ── Steps ── */
-    .steps-list {
-      list-style: none;
-      text-align: left;
-      margin-bottom: 2rem;
-    }
+    .steps-list { list-style: none; text-align: left; margin-bottom: 0.5rem; }
     .steps-list li {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.5rem 0;
-      font-size: 0.88rem;
-      color: var(--muted);
-      border-bottom: 1px solid #f1f5f9;
+      padding: 0.55rem 0;
+      font-size: 0.87rem;
+      color: var(--ink-soft);
+      border-bottom: 1px solid #f1ece1;
       transition: color 0.3s;
     }
     .steps-list li:last-child { border-bottom: none; }
@@ -126,75 +236,113 @@
       font-weight: 700;
       flex-shrink: 0;
       transition: all 0.3s;
+      font-family: 'Cormorant Garamond', serif;
     }
-    .step-dot.waiting { background: #f1f5f9; color: var(--muted); }
-    .step-dot.active  { background: var(--blue); color: white; animation: pulse-dot 0.8s ease-in-out infinite alternate; }
+    .step-dot.waiting { background: #f4f0e6; color: var(--ink-soft); }
+    .step-dot.active  { background: var(--gold); color: var(--navy); animation: pulse-dot 0.8s ease-in-out infinite alternate; }
     .step-dot.done    { background: var(--success); color: white; }
 
     @keyframes pulse-dot {
-      from { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
-      to   { box-shadow: 0 0 0 6px rgba(37,99,235,0); }
+      from { box-shadow: 0 0 0 0 rgba(201,151,42,0.45); }
+      to   { box-shadow: 0 0 0 6px rgba(201,151,42,0); }
     }
 
-    /* ── Download button (hidden initially) ── */
-    .download-section { display: none; }
-    .download-section.visible { display: block; }
+    /* ── Result states ── */
+    .download-section, .error-section { display: none; }
+    .download-section.visible, .error-section.visible { display: block; }
+
+    .result-icon-circle {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.1rem;
+    }
+    .result-icon-circle.ok    { background: var(--success-bg); }
+    .result-icon-circle.fail  { background: var(--error-bg); }
+    .result-icon-circle svg   { width: 30px; height: 30px; }
+    .result-icon-circle.ok svg   { color: var(--success); }
+    .result-icon-circle.fail svg { color: var(--error); }
 
     .btn-download {
-      background: var(--success);
-      color: white;
-      border: none;
-      padding: 0.85rem 2rem;
-      border-radius: 8px;
-      font-size: 1rem;
+      background: var(--navy);
+      color: var(--paper);
+      border: 1px solid var(--navy);
+      padding: 0.78rem 1.8rem;
+      border-radius: var(--radius);
+      font-size: 0.94rem;
       font-weight: 600;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
       text-decoration: none;
       transition: background 0.15s, transform 0.1s;
     }
-    .btn-download:hover { background: #059669; }
+    .btn-download:hover { background: var(--navy-deep); }
     .btn-download:active { transform: scale(0.98); }
+    .btn-download svg { width: 16px; height: 16px; color: var(--gold-soft); }
 
     .btn-back {
-      background: white;
+      background: var(--paper);
       color: var(--navy);
-      border: 1.5px solid var(--border);
-      padding: 0.7rem 1.5rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      border: 1px solid var(--hairline);
+      padding: 0.7rem 1.4rem;
+      border-radius: var(--radius);
+      font-size: 0.88rem;
       font-weight: 600;
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       cursor: pointer;
       text-decoration: none;
-      margin-left: 0.75rem;
-      transition: border-color 0.15s;
+      margin-left: 0.7rem;
+      transition: border-color 0.15s, color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
     }
-    .btn-back:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-back:hover { border-color: var(--gold-dim); color: var(--gold-dim); }
 
-    /* ── Error state ── */
-    .error-section { display: none; }
-    .error-section.visible { display: block; }
     .error-msg {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      padding: 0.9rem 1.2rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      margin-bottom: 1.2rem;
+      background: var(--error-bg);
+      border: 1px solid #e3b8b2;
+      border-left: 3px solid var(--error);
+      color: var(--error);
+      padding: 0.85rem 1.1rem;
+      border-radius: var(--radius);
+      font-size: 0.86rem;
+      margin-bottom: 1.3rem;
       text-align: left;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      .process-card { padding: 2rem 1.5rem; }
     }
   </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="topbar-logo">Result<span>Analyzer</span></div>
-</div>
+<header class="letterhead">
+  <div class="letterhead-inner">
+    <div class="emblem-plate">
+      <img class="emblem" src="https://siesgst.edu.in/images/sies_gst_logonew.jpg" alt="SIES GST Logo" />
+    </div>
+    <div class="letterhead-text">
+      <div class="institute-name">SIES Graduate School of Technology</div>
+      <div class="institute-sub">Department of Computer Engineering · Autonomous</div>
+      <div class="institute-tagline">Rise with Education</div>
+    </div>
+    <nav class="letterhead-nav">
+      <a href="/">Configure</a>
+      <a href="/instructions">Instructions</a>
+      <a href="/about">About</a>
+    </nav>
+    <div class="letterhead-system">
+      <div class="system-label">Examination Cell</div>
+      <div class="system-name">Result Analyzer</div>
+    </div>
+  </div>
+</header>
 
 <div class="center-wrap">
   <div class="process-card">
@@ -220,21 +368,32 @@
 
     <!-- Download section (shown after success) -->
     <div class="download-section" id="download-section">
-      <div style="font-size:3rem;margin-bottom:1rem;">✅</div>
-      <h2 class="process-title" style="color:var(--success)">Results Ready!</h2>
+      <div class="result-icon-circle ok">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 class="process-title" style="color:var(--success)">Results Ready</h2>
       <p class="process-sub">Your result analysis has been generated successfully.</p>
       <a href="#" class="btn-download" id="download-btn">
-        ⬇ Download Excel
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download Excel
       </a>
-      <a href="/" class="btn-back">← New Analysis</a>
+      <a href="/" class="btn-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:14px;height:14px"><path d="M19 12H5m7-7l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        New Analysis
+      </a>
     </div>
 
     <!-- Error section -->
     <div class="error-section" id="error-section">
-      <div style="font-size:3rem;margin-bottom:1rem;">❌</div>
+      <div class="result-icon-circle fail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.7 3.86a2 2 0 00-3.4 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
       <h2 class="process-title" style="color:var(--error)">Processing Failed</h2>
       <div class="error-msg" id="error-msg">An unexpected error occurred.</div>
-      <a href="/" class="btn-back" style="margin-left:0">← Back to Form</a>
+      <a href="/" class="btn-back" style="margin-left:0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:14px;height:14px"><path d="M19 12H5m7-7l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to Form
+      </a>
     </div>
 
   </div>
@@ -266,11 +425,6 @@
 
   // Trigger actual processing via form POST
   function triggerProcessing() {
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = '/convert_excel';
-    document.body.appendChild(form);
-
     fetch('/convert_excel', {
       method: 'POST',
       credentials: 'same-origin',

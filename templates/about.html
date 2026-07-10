@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Result Analyzer | SIES Graduate School of Technology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Serif+4:opsz@8..60&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:       #0b1933;
+      --navy-deep:  #060f22;
+      --navy-mid:   #142747;
+      --navy-line:  #233a5e;
+      --gold:       #c9972a;
+      --gold-soft:  #e0b765;
+      --gold-dim:   #8a6a23;
+      --parchment:  #faf8f3;
+      --paper:      #ffffff;
+      --ink:        #1a2332;
+      --ink-soft:   #5a6378;
+      --hairline:   #e4ddd0;
+      --success:    #1f7a4d;
+      --success-bg: #eef6f0;
+      --error:      #a3342a;
+      --error-bg:   #fbeeec;
+      --radius:     3px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--parchment);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(11,25,51,0.11) 1.3px, transparent 0);
+      background-size: 24px 24px;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      top: 8%;
+      right: -8%;
+      width: 620px;
+      height: 620px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background: radial-gradient(circle, var(--gold) 0%, transparent 68%);
+    }
+
+    h1, h2, h3, .display {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    /* ══════════════════════════ LETTERHEAD ══════════════════════════ */
+
+    .letterhead {
+      background: var(--navy);
+      background-image:
+        radial-gradient(ellipse 700px 280px at 12% -20%, rgba(201,151,42,0.16), transparent 65%);
+      border-bottom: 3px solid var(--gold);
+      position: relative;
+    }
+
+    .letterhead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.6rem 2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .emblem-plate {
+      background: var(--paper);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 0.4rem 0.7rem;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+    .emblem {
+      height: 46px;
+      width: auto;
+      display: block;
+    }
+
+    .letterhead-text { flex: 1; min-width: 0; }
+
+    .institute-name {
+      color: var(--paper);
+      font-size: 1.5rem;
+      line-height: 1.15;
+      font-weight: 600;
+    }
+    .institute-sub {
+      color: var(--gold-soft);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+    .institute-tagline {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.72rem;
+      font-style: italic;
+      font-family: 'Source Serif 4', serif;
+      margin-top: 0.15rem;
+    }
+
+    .letterhead-system {
+      text-align: right;
+      border-left: 1px solid rgba(255,255,255,0.15);
+      padding-left: 1.25rem;
+      flex-shrink: 0;
+    }
+    .system-label {
+      color: rgba(255,255,255,0.42);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .system-name {
+      color: var(--paper);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    .letterhead-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.6rem;
+      flex-shrink: 0;
+      margin-left: 0.5rem;
+    }
+    .letterhead-nav a {
+      color: rgba(255,255,255,0.62);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      padding-bottom: 0.15rem;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .letterhead-nav a:hover,
+    .letterhead-nav a.active {
+      color: var(--gold-soft);
+      border-bottom-color: var(--gold);
+    }
+
+    @media (max-width: 760px) {
+      .letterhead-nav { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .letterhead-system { display: none; }
+      .institute-name { font-size: 1.2rem; }
+    }
+
+    /* ══════════════════════════ PAGE ══════════════════════════ */
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2.75rem 1.5rem 5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .page-intro {
+      margin-bottom: 2.25rem;
+      padding-bottom: 1.5rem;
+      padding-left: 1.1rem;
+      border-bottom: 1px solid var(--hairline);
+      border-left: 2px solid var(--gold);
+      position: relative;
+    }
+    .page-eyebrow {
+      color: var(--gold-dim);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .page-title {
+      font-size: 2rem;
+      color: var(--navy);
+    }
+    .page-desc {
+      color: var(--ink-soft);
+      font-size: 0.94rem;
+      margin-top: 0.6rem;
+      max-width: 620px;
+      line-height: 1.55;
+    }
+
+    /* ══════════════════════════ ABOUT CONTENT ══════════════════════════ */
+
+    .about-panel {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(11,25,51,0.04);
+      margin-bottom: 1.5rem;
+    }
+    .about-panel-body { padding: 1.8rem; }
+    .about-panel-body p {
+      color: var(--ink-soft);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      max-width: 760px;
+    }
+
+    .section-label-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin: 2.2rem 0 1.1rem;
+    }
+    .section-label-row .seal {
+      width: 26px; height: 26px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--gold-dim);
+      flex-shrink: 0;
+    }
+    .section-label-row h2 {
+      font-size: 1.3rem;
+      color: var(--navy);
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.1rem;
+    }
+    .team-card {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .team-card:hover {
+      border-color: var(--gold);
+      box-shadow: 0 2px 8px rgba(11,25,51,0.07);
+    }
+    .team-avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--gold-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .team-name { font-size: 1rem; font-weight: 700; color: var(--ink); font-family: 'Inter', sans-serif; }
+    .team-prn {
+      font-size: 0.8rem;
+      color: var(--gold-dim);
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--hairline);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+
+    @media (max-width: 760px) {
+      .team-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="letterhead">
+  <div class="letterhead-inner">
+    <div class="emblem-plate">
+      <img class="emblem" src="https://siesgst.edu.in/images/sies_gst_logonew.jpg" alt="SIES GST Logo" />
+    </div>
+    <div class="letterhead-text">
+      <div class="institute-name">SIES Graduate School of Technology</div>
+      <div class="institute-sub">Department of Computer Engineering · Autonomous</div>
+      <div class="institute-tagline">Rise with Education</div>
+    </div>
+    <nav class="letterhead-nav">
+      <a href="/">Configure</a>
+      <a href="/instructions">Instructions</a>
+      <a href="/about" class="active">About</a>
+    </nav>
+    <div class="letterhead-system">
+      <div class="system-label">Examination Cell</div>
+      <div class="system-name">Result Analyzer</div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <div class="page-intro">
+    <div class="page-eyebrow">Project Credits</div>
+    <h1 class="page-title">About This Project</h1>
+    <p class="page-desc">An academic initiative built to simplify result processing, reduce manual errors, and ensure consistency with university-defined formats — for the Department of Computer Engineering.</p>
+  </div>
+
+  <div class="about-panel">
+    <div class="about-panel-body">
+      <p>This Result Analyzer was developed to automate the autonomous examination result workflow — from parsing raw exam Excel sheets through to generating the final formatted result analysis, comparison, and topper-list workbook. It supports multi-division processing, Multidisciplinary Minor (MDM) tracks, KT computation, and year-on-year comparison against historical records.</p>
+    </div>
+  </div>
+
+  <div class="section-label-row">
+    <div class="seal">IV</div>
+    <h2>Developed By</h2>
+  </div>
+
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="team-avatar">K</div>
+      <div>
+        <div class="team-name">Khalid Jalal</div>
+        <div class="team-prn">PRN: 123A1049</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">R</div>
+      <div>
+        <div class="team-name">Rohan Kadam</div>
+        <div class="team-prn">PRN: 123A1045</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">A</div>
+      <div>
+        <div class="team-name">Abdullah Fakhi</div>
+        <div class="team-prn">PRN: 123A1031</div>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar">I</div>
+      <div>
+        <div class="team-name">Ishan Mishra</div>
+        <div class="team-prn">PRN: 123A1040</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">SIES Graduate School of Technology — Department of Computer Engineering</div>
+
+</div>
+
+</body>
+</html>

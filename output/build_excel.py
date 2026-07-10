@@ -76,6 +76,7 @@ def build_excel(semester, branch, year,
         ws=ws3,
         overall_toppers=overall_toppers,
         subject_toppers=subject_toppers,
+        year=year,
     )
 
     # Save to BytesIO

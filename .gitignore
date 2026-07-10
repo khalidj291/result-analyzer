@@ -14,17 +14,25 @@ ENV/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 
-# Flask session files
+# Flask
+instance/
 flask_session/
+*.session
 
-# Uploaded temp files
+# Uploaded / temp files
 *.xlsx
 *.xls
+uploads/
+temp/
+tmp/
 
 # Database
 *.db
 *.sqlite3
+*.sqlite3-journal
 
 # OS files
 .DS_Store
@@ -46,7 +54,11 @@ build/
 *.egg-info/
 .eggs/
 
-# pytest
+# Testing
 .pytest_cache/
 htmlcov/
 .coverage
+
+# Backup / misc
+*.bak
+*~

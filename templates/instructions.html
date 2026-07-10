@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instructions — Result Analyzer | SIES Graduate School of Technology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Serif+4:opsz@8..60&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* ── Institutional palette ── */
+      --navy:       #0b1933;
+      --navy-deep:  #060f22;
+      --navy-mid:   #142747;
+      --navy-line:  #233a5e;
+      --gold:       #c9972a;
+      --gold-soft:  #e0b765;
+      --gold-dim:   #8a6a23;
+      --parchment:  #faf8f3;
+      --paper:      #ffffff;
+      --ink:        #1a2332;
+      --ink-soft:   #5a6378;
+      --hairline:   #e4ddd0;
+      --success:    #1f7a4d;
+      --success-bg: #eef6f0;
+      --error:      #a3342a;
+      --error-bg:   #fbeeec;
+      --radius:     3px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--parchment);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    /* Visible parchment texture + warm watermark glow behind the page,
+       so the wide margins read as intentional "document with breathing
+       room" rather than an empty template. Fixed so it doesn't scroll. */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(11,25,51,0.11) 1.3px, transparent 0);
+      background-size: 24px 24px;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      top: 8%;
+      right: -8%;
+      width: 620px;
+      height: 620px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background: radial-gradient(circle, var(--gold) 0%, transparent 68%);
+    }
+
+    h1, h2, h3, .display {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    /* ══════════════════════════ LETTERHEAD ══════════════════════════ */
+
+    .letterhead {
+      background: var(--navy);
+      background-image:
+        radial-gradient(ellipse 700px 280px at 12% -20%, rgba(201,151,42,0.16), transparent 65%);
+      border-bottom: 3px solid var(--gold);
+      position: relative;
+    }
+
+    .letterhead-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.6rem 2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .emblem-plate {
+      background: var(--paper);
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      padding: 0.4rem 0.7rem;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    }
+    .emblem {
+      height: 46px;
+      width: auto;
+      display: block;
+    }
+
+    .letterhead-text { flex: 1; min-width: 0; }
+
+    .institute-name {
+      color: var(--paper);
+      font-size: 1.5rem;
+      line-height: 1.15;
+      font-weight: 600;
+    }
+    .institute-sub {
+      color: var(--gold-soft);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+    .institute-tagline {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.72rem;
+      font-style: italic;
+      font-family: 'Source Serif 4', serif;
+      margin-top: 0.15rem;
+    }
+
+    .letterhead-system {
+      text-align: right;
+      border-left: 1px solid rgba(255,255,255,0.15);
+      padding-left: 1.25rem;
+      flex-shrink: 0;
+    }
+    .system-label {
+      color: rgba(255,255,255,0.42);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .system-name {
+      color: var(--paper);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    .letterhead-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.6rem;
+      flex-shrink: 0;
+      margin-left: 0.5rem;
+    }
+    .letterhead-nav a {
+      color: rgba(255,255,255,0.62);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      padding-bottom: 0.15rem;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .letterhead-nav a:hover,
+    .letterhead-nav a.active {
+      color: var(--gold-soft);
+      border-bottom-color: var(--gold);
+    }
+
+    @media (max-width: 760px) {
+      .letterhead-nav { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .letterhead-system { display: none; }
+      .institute-name { font-size: 1.2rem; }
+    }
+
+    /* ══════════════════════════ PAGE ══════════════════════════ */
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2.75rem 1.5rem 5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .page-intro {
+      margin-bottom: 2.25rem;
+      padding-bottom: 1.5rem;
+      padding-left: 1.1rem;
+      border-bottom: 1px solid var(--hairline);
+      border-left: 2px solid var(--gold);
+      position: relative;
+    }
+    .page-eyebrow {
+      color: var(--gold-dim);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+    .page-title {
+      font-size: 2rem;
+      color: var(--navy);
+    }
+    .page-desc {
+      color: var(--ink-soft);
+      font-size: 0.94rem;
+      margin-top: 0.6rem;
+      max-width: 620px;
+      line-height: 1.55;
+    }
+
+    /* ══════════════════════════ INSTRUCTIONS CONTENT ══════════════════════════ */
+
+    .instr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .instr-panel {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(11,25,51,0.04);
+    }
+    .instr-panel-header {
+      background: var(--navy);
+      padding: 0.85rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      position: relative;
+    }
+    .instr-panel-header::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold) 0%, transparent 50%);
+    }
+    .instr-panel-header svg {
+      width: 18px; height: 18px;
+      color: var(--gold-soft);
+      flex-shrink: 0;
+    }
+    .instr-panel-header h2 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--paper);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-family: 'Inter', sans-serif;
+    }
+    .instr-panel-body { padding: 1.3rem 1.4rem; }
+
+    .rule {
+      padding: 0.85rem 0;
+      border-bottom: 1px solid #f1ece1;
+      font-size: 0.89rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+    .rule:last-child { border-bottom: none; padding-bottom: 0; }
+    .rule:first-child { padding-top: 0; }
+    .rule strong { color: var(--navy); font-weight: 700; }
+    .rule .rule-tag {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: var(--navy);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 1px 7px;
+      border-radius: 99px;
+      margin-right: 0.5rem;
+      vertical-align: 1px;
+    }
+    .rule .rule-tag.warn { background: var(--error); color: var(--paper); }
+
+    /* ── Reference image panel ── */
+    .ref-panel {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(11,25,51,0.04);
+    }
+    .ref-panel-header {
+      padding: 1rem 1.4rem 0.9rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .ref-panel-header h3 {
+      font-size: 1.15rem;
+      color: var(--navy);
+      margin-bottom: 0.4rem;
+    }
+    .ref-panel-header p {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      max-width: 700px;
+    }
+    .ref-panel-body {
+      padding: 1.3rem 1.4rem 1.6rem;
+      background: #fcfaf5;
+    }
+    .ref-image-frame {
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      overflow: auto;
+      background: var(--paper);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.02);
+    }
+    .ref-image-frame table {
+      border-collapse: collapse;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.74rem;
+      width: 100%;
+      min-width: 760px;
+    }
+    .ref-image-frame th {
+      background: var(--navy);
+      color: var(--paper);
+      padding: 0.4rem 0.55rem;
+      text-align: left;
+      font-weight: 600;
+      border: 1px solid var(--navy-line);
+      white-space: nowrap;
+    }
+    .ref-image-frame td {
+      padding: 0.35rem 0.55rem;
+      border: 1px solid var(--hairline);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .ref-image-frame tr:nth-child(even) td { background: #fbf8f1; }
+    .ref-caption {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      margin-top: 0.8rem;
+      font-style: italic;
+    }
+
+    @media (max-width: 800px) {
+      .instr-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="letterhead">
+  <div class="letterhead-inner">
+    <div class="emblem-plate">
+      <img class="emblem" src="https://siesgst.edu.in/images/sies_gst_logonew.jpg" alt="SIES GST Logo" />
+    </div>
+    <div class="letterhead-text">
+      <div class="institute-name">SIES Graduate School of Technology</div>
+      <div class="institute-sub">Department of Computer Engineering · Autonomous</div>
+      <div class="institute-tagline">Rise with Education</div>
+    </div>
+    <nav class="letterhead-nav">
+      <a href="/">Configure</a>
+      <a href="/instructions" class="active">Instructions</a>
+      <a href="/about">About</a>
+    </nav>
+    <div class="letterhead-system">
+      <div class="system-label">Examination Cell</div>
+      <div class="system-name">Result Analyzer</div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <div class="page-intro">
+    <div class="page-eyebrow">Before You Begin</div>
+    <h1 class="page-title">Instructions</h1>
+    <p class="page-desc">Please review the guidelines below carefully before filling the form and uploading Excel files. Following these instructions ensures accurate, consistent, and error-free result analysis.</p>
+  </div>
+
+  <div class="instr-grid">
+
+    <div class="instr-panel">
+      <div class="instr-panel-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 13h6M9 17h3M14 3v4a1 1 0 001 1h4M19 8.5V20a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1h8.5L19 8.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2>Main Exam Excel</h2>
+      </div>
+      <div class="instr-panel-body">
+        <div class="rule"><span class="rule-tag warn">Strict</span>File must follow the autonomous result sheet layout: rows 1–4 are titles/blank, row 5 holds column names, row 6 holds COURSE-X labels, row 7 holds ESE / ISE / MSE / TOTAL labels, and student data begins at row 10.</div>
+        <div class="rule"><span class="rule-tag">Format</span>Both <strong>.xlsx</strong> and legacy <strong>.xls</strong> files are accepted.</div>
+        <div class="rule"><span class="rule-tag">Format</span>A student's <strong>REMARK</strong> column must read <strong>ABS</strong> if they were absent throughout — they are then excluded from "Appeared" counts and shown separately in the Absent column, rather than marked as failed.</div>
+        <div class="rule"><span class="rule-tag">Format</span>The GRADE column for each subject is read as the column directly after that subject's TOTAL column.</div>
+      </div>
+    </div>
+
+    <div class="instr-panel">
+      <div class="instr-panel-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12h6m-6 4h6M9 8h6M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2>Reexam &amp; Roll List</h2>
+      </div>
+      <div class="instr-panel-body">
+        <div class="rule"><span class="rule-tag">Optional</span>The reexam file follows the same column layout as the main exam Excel. It only overwrites a subject's grade if that subject was originally marked <strong>F</strong> — passing grades from the main sheet are never overwritten.</div>
+        <div class="rule"><span class="rule-tag">Recommended</span>The Roll List Excel needs a <strong>ROLLNO</strong> column and a <strong>DIVISION</strong> column. Upload it to auto-split students into divisions instead of assigning roll numbers manually.</div>
+        <div class="rule"><span class="rule-tag">Format</span>Roll numbers in the Roll List, Reexam, and Main Exam files must match exactly — including case and leading characters.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="instr-grid">
+
+    <div class="instr-panel">
+      <div class="instr-panel-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5zm4 2.5V17a6 2 0 0012 0v-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2>MDM (Multidisciplinary Minor)</h2>
+      </div>
+      <div class="instr-panel-body">
+        <div class="rule"><span class="rule-tag warn">Strict</span>For <strong>Semester 4</strong>, the MDM Student List Excel is required. It needs one sheet per minor group, each with a <strong>Roll Number</strong>, <strong>Course Code</strong>, and <strong>Course Name</strong> column.</div>
+        <div class="rule"><span class="rule-tag">One-time</span>Once uploaded at Sem 4, student minor tracks are saved permanently — <strong>no re-upload is needed</strong> for Semesters 5, 6, or 7.</div>
+        <div class="rule"><span class="rule-tag">Format</span>The MDM subject is treated as one theory slot in the main exam Excel; results are automatically split into one row per minor group in the output.</div>
+      </div>
+    </div>
+
+    <div class="instr-panel">
+      <div class="instr-panel-header">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7V3m8 4V3M5 11h14M5 7h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V9a2 2 0 012-2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2>Academic Details</h2>
+      </div>
+      <div class="instr-panel-body">
+        <div class="rule"><span class="rule-tag warn">Strict</span>Academic year must be entered in the format <strong>2025-26</strong> — any other format will be rejected.</div>
+        <div class="rule"><span class="rule-tag">Note</span>The "Theory Subjects" count should include MDM as one subject, if applicable to the selected semester.</div>
+        <div class="rule"><span class="rule-tag">Optional</span>Subject names left blank automatically default to "Subject 1", "Subject 2", and so on.</div>
+        <div class="rule"><span class="rule-tag">Optional</span>Faculty names are optional and may be filled in later — they do not affect grade computation.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ref-panel">
+    <div class="ref-panel-header">
+      <h3>Reference: Excel Column Structure</h3>
+      <p>The table below shows the correct format for column headers in your Excel sheet. Ensure all required columns are present at the top and follow the prescribed naming convention. Incorrect or missing headers may result in failed or inaccurate result processing.</p>
+    </div>
+    <div class="ref-panel-body">
+      <div class="ref-image-frame">
+        <table>
+          <thead>
+            <tr>
+              <th>GRNO</th><th>CLASSCODE</th><th>SEATNO</th><th>SRNO</th><th>ROLLNO</th>
+              <th>DIVISIONCODE</th><th>GENDER</th><th>NAME</th><th>EXAMTOTAL</th><th>REMARK</th>
+              <th>OUTOF</th><th>COURSE-1<br>exam1</th><th>GRADE1</th><th>COURSE-1<br>exam2</th><th>GRADE2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>CMP7</td><td>-</td><td>-3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>SE</td><td></td><td>IA</td><td></td></tr>
+            <tr><td>CMP7</td><td>---</td><td>-1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>80</td><td></td><td>20</td><td></td></tr>
+            <tr><td>121A1003</td><td>CMP7</td><td>1</td><td>121A1003</td><td>A</td><td>F</td><td>ADITHYA N.</td><td>65.52%</td><td>P</td><td>100</td><td>56</td><td>D</td><td>09</td><td>E</td></tr>
+            <tr><td>121A1036</td><td>CMP7</td><td>2</td><td>121A1036</td><td>A</td><td>M</td><td>KADAM SC</td><td>73.79%</td><td>P</td><td>100</td><td>61</td><td>A</td><td>14</td><td>B</td></tr>
+            <tr><td>121A1062</td><td>CMP7</td><td>3</td><td>121A1062</td><td>A</td><td>M</td><td>NADAR M</td><td>70.07%</td><td>P</td><td>100</td><td>43</td><td>D</td><td>14</td><td>B</td></tr>
+            <tr><td>121A1084</td><td>CMP7</td><td>4</td><td>121A1084</td><td>A</td><td>M</td><td>PRIYESH L.</td><td>56.28%</td><td>P</td><td>100</td><td>33</td><td>P</td><td>08</td><td>P</td></tr>
+            <tr><td>122A1001</td><td>CMP7</td><td>5</td><td>122A1001</td><td>A</td><td>M</td><td>NARKHEDE</td><td>67.31%</td><td>P</td><td>100</td><td>47</td><td>D</td><td>11</td><td>D</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ref-caption">Sample column layout from a validated main examination Excel sheet — column order and naming must be preserved.</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
